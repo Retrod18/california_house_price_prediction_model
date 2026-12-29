@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>California Housing: live dashboard</title>
+<meta name="description" content="Every dot is a district. Pick one and see what the model thinks its homes were worth.">
+<meta name="theme-color" content="#090b16">
+<meta property="og:title" content="California Housing">
+<meta property="og:description" content="Every dot is a district. Pick one and see what the model thinks its homes were worth.">
+<meta property="og:image" content="https://retrod18.github.io/california_house_price_prediction_model/hero.jpg">
+<link rel="canonical" href="https://retrod18.github.io/california_house_price_prediction_model/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg color='%23ff7a3d'%3E%3Cpath d='M16 5l12 10h-3.5v12h-17V15H4z' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><a class="home" href="#top" aria-label="California Housing, back to top"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 5l12 10h-3.5v12h-17V15H4z" fill="currentColor"/></svg><span>California Housing</span></a><a href="#dash">Dashboard</a><a href="#how">How it works</a><a href="https://github.com/Retrod18/california_house_price_prediction_model">Code ↗</a></header>
+<section class="hero" id="top"><canvas id="scene" aria-hidden="true"></canvas>
+<div class="hero-copy"><h1>California Housing</h1><p>Every dot is a district. Pick one and see what the model thinks its homes were worth.</p><div class="acts"><a class="btn btn-solid" href="#dash">Open the dashboard</a></div></div></section>
+<noscript><p>The dashboard needs JavaScript. The code is at <a href="https://github.com/Retrod18/california_house_price_prediction_model">https://github.com/Retrod18/california_house_price_prediction_model</a>.</p></noscript>
+<main class="dash" id="dash"><div class="dash-head"><h2>Price a district</h2><p>Click the map to load a real district, then change it and watch the estimate move.</p></div>
+<div class="grid">
+<section class="panel c4"><h3>The district</h3><div id="controls"></div><div class="acts" style="margin-top:16px"><button class="btn btn-ghost" id="typical">Typical district</button></div></section>
+<section class="panel c4" aria-live="polite"><h3>Estimated median home value</h3><p class="big num" id="price"></p><p id="actual" class="hint"></p><h3 style="margin-top:28px">What moved it</h3><p>Compared with an average district.</p><ul id="why"></ul></section>
+<section class="panel c4"><h3>Map</h3><p id="maphint">Brighter means a higher real value.</p><canvas id="map" style="width:100%;aspect-ratio:0.86;margin-top:12px;cursor:crosshair" role="img" aria-label="Map of 20,640 California districts coloured by median home value"></canvas></section>
+<section class="panel"><h3>Typical value by income</h3><p>Districts grouped by median income: real values next to the model's estimates.</p><div class="key"><span style="--k:var(--a)">Real</span><span style="--k:var(--b)">Model</span></div><div class="scroll"><table id="inc"></table></div></section>
+</div></main>
+<section class="notes" id="how"><h2>How it works</h2><div><h3>What runs here</h3><p>The project's saved ridge regression, working on six census measures, with all 20,640 districts from the 1990 census data.</p></div><div><h3>How far to trust it</h3><p><span id="score"></span></p></div><div><h3>What it cannot see</h3><p>Location is not one of the six measures, so a district by the beach and one inland can get the same estimate. Values in the data also stop at $500,000.</p></div></section>
+<section class="run"><div><h2>Run it yourself</h2><p>The notebook with the full analysis is in the same repo.</p><a class="btn btn-ghost" href="https://github.com/Retrod18/california_house_price_prediction_model">See the code ↗</a></div><pre tabindex="0" aria-label="Commands to run the project"><code>git clone https://github.com/Retrod18/california_house_price_prediction_model
+cd california_house_price_prediction_model
+pip install -r requirements.txt
+streamlit run app.py</code></pre></section>
+<footer><strong>California Housing</strong><span>Built by <a href="https://retrod18.github.io/portfolio/">Dhruv Sharma</a></span><a href="https://github.com/Retrod18/california_house_price_prediction_model">Code on GitHub</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
