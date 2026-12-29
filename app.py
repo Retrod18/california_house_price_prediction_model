@@ -1,9 +1,7 @@
 import streamlit as st
 import pandas as pd
-import random
 from sklearn.preprocessing import StandardScaler
 import pickle
-import time
 
 # Title
 
@@ -27,60 +25,28 @@ st.sidebar.image('https://png.pngtree.com/thumb_back/fh260/background/20230804/p
 # read_data
 temp_df = pd.read_csv('california.csv')
 
-random.seed(52)
-
 all_values = []
 
-for i in temp_df[col]:
-    min_value, max_value = temp_df[i].agg(['min','max'])
-
-    var =st.sidebar.slider(f'Select {i} value', int(min_value), int(max_value),
-                      random.randint(int(min_value),int(max_value)))
-
-    all_values.append(var)
+for i in col:
+    # The 1st to 99th percentile keeps a few extreme districts from stretching the sliders
+    low, high = temp_df[i].quantile([0.01, 0.99])
+    all_values.append(st.sidebar.slider(f'Select {i} value', float(low), float(high), float(temp_df[i].median())))
 
 
 ss = StandardScaler()
 ss.fit(temp_df[col])
-final_value = ss.transform([all_values])
+final_value = ss.transform(pd.DataFrame([all_values], columns=col))
 
 
-with open('house_price_pred_ridge_model.pkl','rb') as f:
-    chatgpt = pickle.load(f)
+with open('house_price_pred_ridge_model.pkl', 'rb') as f:
+    model = pickle.load(f)
 
 
-price = chatgpt.predict(final_value)[0]
-st.write(pd.DataFrame(dict(zip(col,all_values)),index=[1]))
-progress_bar=st.progress(0)
-placeholder=st.empty()
-placeholder.subheader('predicting price!!')
-place=st.empty()
-place.image('https://cdn.dribbble.com/userupload/20153655/file/original-d8d1785aab8bdcd7354c44167ccbc9b5.gif',width=100)
+# MedHouseVal is recorded in units of $100,000
+price = model.predict(final_value)[0] * 100_000
+st.write(pd.DataFrame(dict(zip(col, all_values)), index=[1]))
 
-    
-
-if price>0:
-
-    for i in range (100):
-        time.sleep(0.05)
-        progress_bar.progress(i+1)
-    body = f'Predicted Median House Price: ${round(price,2)} Thousand Dollars'
-    # st.subheader(body)
-    placeholder.empty()
-    place.empty()
-
-    st.success(body)
+if price > 0:
+    st.success(f'Predicted median house value: ${price:,.0f}')
 else:
-    body='invalid house feature values'
-    st.warning(body)
-
-
-
-
-
-
-
-
-
-
-
+    st.warning('The model has no sensible estimate for this mix of values.')
